@@ -1040,7 +1040,7 @@ const total=()=>S.plan.items.reduce((s,i)=>s+(+i.min||0),0);
 function card(e){return `<article class="ex"><h3>${esc(e.n)}</h3>
 <div class="tags">${cats(e).map(k=>`<span class="tag c">${esc(CATS[k]||k)}</span>`).join('')}<span class="tag">${e.a[0]}–${e.a[1]} años</span><span class="tag">${e.m} min</span><span class="tag">${esc(e.j)}</span>${e.custom?((e.by===UID||e.by==='local')?'<span class="tag c">Propio</span>':`<span class="tag">Por ${esc(nameOf(e.by)||'otro usuario')}</span>`):''}</div>
 <p>${esc(e.d)}</p><p class="prog"><b>Progresión:</b> ${esc(e.v)}</p><p class="prog"><b>Material:</b> ${esc(e.mat)}</p>
-${DG[e.id]?`<div class="dg">${dgAll(DG[e.id])}</div>`:''}<div class="ctrl" style="margin-top:auto"><button class="btn" data-act="add" data-id="${e.id}">Añadir a la sesión</button>${e.custom?`<button class="btn sec" data-act="eopen" data-id="${e.id}">${isMine(e)?'Editar ejercicio':'Editar (crea una copia)'}</button>`:''}${e.custom&&isMine(e)?`<button class="btn sec" data-act="cdel" data-id="${e.id}" aria-label="Borrar ejercicio">Borrar</button>`:''}</div></article>`}
+${DG[e.id]?`<div class="dg">${dgAll(DG[e.id])}</div>`:''}<div class="ctrl" style="margin-top:auto"><button class="btn" data-act="add" data-id="${e.id}">Añadir a la sesión</button>${e.custom?`<button class="btn sec" data-act="eopen" data-id="${e.id}">${isMine(e)?'Editar ejercicio':'Editar (crea una copia)'}</button>`:''}${e.custom&&isMine(e)?`<button class="btn sec" data-act="edup" data-id="${e.id}">${T2('Duplicar','Duplicar')}</button><button class="btn sec" data-act="cdel" data-id="${e.id}" aria-label="Borrar ejercicio">Borrar</button>`:''}</div></article>`}
 
 function areas(g){return (g&&g.ks)||[...MAIN]}
 function vGuia(){if(!GUIDE[S.age])S.age=gk(+S.age||10);const g=GUIDE[S.age],ks=areas(g),w=k=>g.w[k]||4,ed=!!S.gedit,free=Object.keys(CATS).filter(k=>k!=='cal'&&k!=='vuelta'&&!ks.includes(k));
@@ -1948,6 +1948,7 @@ const o={n:f.n.trim(),c:f.cs[0],x:f.cs.slice(1),a:[f.a0,f.a1],m:Math.max(1,f.m||
 if(ED.steps.some(s=>s.els.length))o.dg=edDG();
 if(orig&&!copy){const kb=orig.by;Object.assign(orig,o);if(kb&&kb!=='local')orig.by=kb;if(!o.dg)delete orig.dg}else{o.id=ONLINE?newId():nextId();if(copy)o.from=orig.id;E.push(o)}
 rebuildDG();openEx(null);S.nx=false;render();toast(copy?'Copia guardada en la biblioteca':'Ejercicio guardado en la base de datos')}
+else if(a==='edup'){openEx(+b.dataset.id);const nm=S.form.n;S.edit=null;ED.ex=-1;S.form.n=nm+T2(' (copia)',' (còpia)');S.tab='lib';S.nx=true;render();window.scrollTo(0,0);toast(T2('Copia lista: edítala y pulsa Guardar','Còpia llesta: edita-la i prem Desar'))}
 else if(a==='eopen'){openEx(+b.dataset.id);S.tab='lib';S.nx=true;render();window.scrollTo(0,0)}
 else if(a==='xtog'){S.xo=S.xo||{};const id=b.dataset.id;if(S.xo[id])delete S.xo[id];else S.xo[id]=1;render()}
 else if(a==='xall'){S.xo=S.xo||{};const ids=S.xids||[],op=ids.every(i=>S.xo[i]);ids.forEach(i=>{if(op)delete S.xo[i];else S.xo[i]=1});render()}
@@ -2417,7 +2418,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.targ
 if($('#ed')&&ED.sel!==null&&ED.els[ED.sel]&&/^Arrow(Left|Right|Up|Down)$/.test(ev.key)&&!ev.target.isContentEditable&&!/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName||'')){ev.preventDefault();const st=ev.shiftKey?5:1,dx=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0,dy=ev.key==='ArrowUp'?-st:ev.key==='ArrowDown'?st:0,e=ED.els[ED.sel];for(const k of ['x','x1','x2','cx'])if(k in e)e[k]+=dx;for(const k of ['y','y1','y2','cy'])if(k in e)e[k]+=dy;renderEd();return}
 if($('#ed')&&ED.sel!==null&&ED.els[ED.sel]&&(ev.key==='Delete'||ev.key==='Backspace')&&!ev.target.isContentEditable&&!/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName||'')){ev.preventDefault();ED.els.splice(ED.sel,1);ED.sel=null;render()}});
 
-const APPBUILD='2026-11-28-esc35';
+const APPBUILD='2026-11-30-esc36';
 function verCheck(){gcall('ping').then(function(r){var sb=(r&&r.build)||'antiga';if(sb!==APPBUILD)blockApp(sb)}).catch(function(){})}
 render();boot();verCheck();
 </script>
