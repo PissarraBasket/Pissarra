@@ -625,6 +625,10 @@ const nameOf=id=>NAMES[id]||'';
 const newId=()=>Date.now()*1000+Math.floor(Math.random()*1000);
 const uniqId=()=>{const u=new Set(E.map(e=>e.id));let i=newId();while(u.has(i))i++;return i};
 /* Si dos exercicis propis tenen el mateix identificador (importacions antigues), el segon en rep un de nou */
+function exKey(e){return JSON.stringify([e.n,e.d,e.a,e.m,e.c,e.x||null,e.v,e.mat,e.j,e.dg||null])}
+function dedupeOwn(){const g={};E.forEach(e=>{if(e.custom&&e.by===UID){const k=exKey(e);(g[k]=g[k]||[]).push(e)}});let n=0;const map={};
+for(const k in g){const a=g[k];if(a.length<2)continue;a.sort((x,y)=>x.id-y.id);for(let i=1;i<a.length;i++){const d=a[i];const ix=E.indexOf(d);if(ix>=0)E.splice(ix,1);n++;if(d.id!==a[0].id){map[d.id]=a[0].id;DELEX[d.id]=1}}}
+if(n){const rm=it=>{if(it&&map[it.id]!==undefined)it.id=map[it.id]};saved.forEach(s=>(s.items||[]).forEach(rm));((S.plan&&S.plan.items)||[]).forEach(rm);rebuildDG();setTimeout(()=>{try{persist()}catch(x){}},4000)}return n}
 function fixDupIds(){const seen=new Set();let n=0;E.forEach(e=>{if(!seen.has(e.id)){seen.add(e.id);return}if(e.custom&&e.by===UID){let i=newId();while(seen.has(i))i++;e.id=i;seen.add(i);n++}});if(n){rebuildDG();setTimeout(()=>{try{persist()}catch(x){}},4000)}return n}
 function rebuildDG(){for(const k in DG)if(+k>=BN)delete DG[k];E.forEach(e=>{if(e.dg)DG[e.id]=e.dg})}
 function blockApp(sb){if(document.getElementById('__blk'))return;var d=document.createElement('div');d.id='__blk';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(20,24,40,.96);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:system-ui,sans-serif';var old=sb&&sb>APPBUILD||sb==='antiga';var h='<div style="max-width:420px"><div style="font-size:42px">🔄</div><div style="font-size:20px;font-weight:700;margin:10px 0">'+T2('Hay que actualizar la aplicación','Cal actualitzar l’aplicació')+'</div><div style="font-size:15px;line-height:1.4;margin-bottom:18px">'+(old?T2('Esta versión de la aplicación es antigua. Para no perder datos, no se puede usar hasta actualizarla.','Aquesta versió de l’aplicació és antiga. Per no perdre dades, no es pot fer servir fins que s’actualitzi.'):T2('El servidor todavía no tiene la última versión. Pide al administrador que lo actualice (Nueva versión en Apps Script).','El servidor encara no té l’última versió. Demana a l’administrador que l’actualitzi (Nova versió a Apps Script).'))+'</div><button id="__blkb" style="background:#fff;color:#1a2140;border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:700">'+T2('Actualizar','Actualitzar')+'</button><div style="font-size:12px;opacity:.7;margin-top:14px">'+APPBUILD+(sb?' / '+sb:'')+'</div></div>';d.innerHTML=h;document.body.appendChild(d);document.getElementById('__blkb').onclick=function(){var go=function(){location.reload()};try{Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(go,go)}catch(e){go()}}}
@@ -689,7 +693,7 @@ async function enter(){ONLINE=true;E.length=BN;
 const [td,,meEx,bd0]=await Promise.all([DB.doc(P('teams')).get(),loadShares(),DB.doc('exercises/'+UID).get(),DB.doc('exercises/base').get().catch(()=>null)]),tx=td.exists?cl(td.data()):{};TEAMS=tx.teams||[];TEAM=ALLT().find(t=>t.id===tx.active)||TEAMS[0]||STEAMS[0]||null;
 await loadTeamOnline();
 try{const bd=bd0;if(bd&&bd.exists){const bx=cl(bd.data());(bx.list||[]).forEach(e=>E.push({...e,by:'base',custom:true}));BASELOADED=true}}catch(e){}
-const me=meEx;if(me.exists){const x=cl(me.data());Object.assign(CATS,x.cats||{});(x.list||[]).forEach(e=>E.push({...e,by:UID,custom:true}));fixDupIds()}
+const me=meEx;if(me.exists){const x=cl(me.data());Object.assign(CATS,x.cats||{});(x.list||[]).forEach(e=>E.push({...e,by:UID,custom:true}));dedupeOwn();fixDupIds()}
 rebuildDG();S.tf=tfFor(TEAM);S.tnew=!TEAM;S.tab=ADMIN?'admin':(!TEAM&&isCoord()?'club':'guia');
 if(UNEX)UNEX();UNEX=DB.collection('exercises').onSnapshot(onEx,()=>{});
 resub();checkInv();PFC={};
@@ -2418,7 +2422,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.targ
 if($('#ed')&&ED.sel!==null&&ED.els[ED.sel]&&/^Arrow(Left|Right|Up|Down)$/.test(ev.key)&&!ev.target.isContentEditable&&!/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName||'')){ev.preventDefault();const st=ev.shiftKey?5:1,dx=ev.key==='ArrowLeft'?-st:ev.key==='ArrowRight'?st:0,dy=ev.key==='ArrowUp'?-st:ev.key==='ArrowDown'?st:0,e=ED.els[ED.sel];for(const k of ['x','x1','x2','cx'])if(k in e)e[k]+=dx;for(const k of ['y','y1','y2','cy'])if(k in e)e[k]+=dy;renderEd();return}
 if($('#ed')&&ED.sel!==null&&ED.els[ED.sel]&&(ev.key==='Delete'||ev.key==='Backspace')&&!ev.target.isContentEditable&&!/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName||'')){ev.preventDefault();ED.els.splice(ED.sel,1);ED.sel=null;render()}});
 
-const APPBUILD='2026-11-30-esc36';
+const APPBUILD='2026-12-01-esc37';
 function verCheck(){gcall('ping').then(function(r){var sb=(r&&r.build)||'antiga';if(sb!==APPBUILD)blockApp(sb)}).catch(function(){})}
 render();boot();verCheck();
 </script>
